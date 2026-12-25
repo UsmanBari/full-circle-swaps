@@ -1,0 +1,11 @@
+Full Circle
+Copyright 2026 Usman Bari. MIT licence (see LICENSE), except for the parts below, which keep
+their own licences.
+
+vendor/agentify-website is an unmodified copy of parts of
+https://github.com/cognizant-ai-labs/agentic-web (skills/agentify-website, Apache 2.0),
+at the commit named in vendor/agentify-website/COMMIT. Its runtime is based on nsdeploy
+(Apache 2.0, see vendor/agentify-website/runtime/LICENSE.txt).
+
+src/fonts holds Dela Gothic One and Atkinson Hyperlegible Next, both under the SIL Open
+Font License 1.1. Their licences are next to them.
