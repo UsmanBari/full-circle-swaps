@@ -30,8 +30,6 @@ for (const layout of ["one", "two"]) {
   await page.goto("http://localhost:5201/full-circle/");
   await page.waitForURL("**/full-circle/zara/");
   await press("Find Zara's circle");
-  await until("No circle yet");
-  await press("Ask Mei and Tomas");
   await until("Three people. One circle.");
   await press("I'm in. Sign as Zara");
   await press("Take the letter to Bilal");

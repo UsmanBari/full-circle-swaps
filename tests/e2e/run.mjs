@@ -37,8 +37,6 @@ const test = (name, run) => tests.push([name, run]);
 async function findLoop(page) {
   await page.goto(ORIGINS.zara);
   await press(page, "Find Zara's circle");
-  await until(page, "No circle yet");
-  await press(page, "Ask Mei and Tomas");
   await until(page, "Three people. One circle.");
 }
 
@@ -50,8 +48,11 @@ test("nothing contacts another site before the visitor agrees", async () => {
   await page.waitForTimeout(800);
   assert.deepEqual([...hosts], ["localhost:4101"]);
   await press(page, "Find Zara's circle");
-  await until(page, "No circle yet");
-  assert.deepEqual([...hosts].sort(), ["localhost:4101", "localhost:4102", "localhost:4104"]);
+  await until(page, "Asking Bilal and Hana");
+  await until(page, "Nobody fits yet.");
+  assert.match(await page.locator("#body").innerText(), /Bilal and Hana know more people\. Asking Mei and Tomas/);
+  await until(page, "One circle.");
+  assert.deepEqual([...hosts].sort(), ["localhost:4101", "localhost:4102", "localhost:4103", "localhost:4104", "localhost:4105"]);
 });
 
 test("a letter goes round three sites and closes", async () => {
@@ -63,7 +64,10 @@ test("a letter goes round three sites and closes", async () => {
     await press(page, "Open the letter");
     await press(page, "Yes, I'm in");
   }
+  await until(page, "Everybody is in.");
+  assert.match(await page.locator("#ring").textContent(), /3 of 3/);
   await until(page, "Full circle.");
+  assert.match(await page.locator("#ring").textContent(), /Full circle/);
   await press(page, "Take the letter to Zara");
   await until(page, "Full circle.");
   assert.equal(new URL(page.url()).port, "4101");
@@ -140,64 +144,93 @@ async function useKey(page) {
   await page.click("#ns-apply");
   await page.waitForFunction(() => document.querySelector("#ns-input") && !document.querySelector("#ns-input").disabled);
 }
-const say = async (page, text) => { await page.fill("#ns-input", text); await page.click("#ns-send"); };
+/** Send a message. The page asks once if it may look for a circle: say what to press then. */
+const say = async (page, text, press = "") => {
+  await page.fill("#ns-input", text);
+  await page.click("#ns-send");
+  if (press) await page.locator("dialog.ask").getByRole("button", { name: press, exact: true }).click();
+};
+const LOOK = "Look for a circle";
+const NOT_NOW = "Not now";
 const chat = (page, text) => page.waitForFunction(t => document.querySelector("#ns-msgs").textContent.includes(t), text);
 const results = messages => messages.filter(m => m.role === "tool").map(m => typeof m.content === "string" ? m.content : JSON.stringify(m.content)).join("\n");
 
-test("agents read cards after a yes, match plain words, and sign only after a dialog", async () => {
+const decision = (thing, fit) => ({ call: "website_match_wish", args: { person: "omar", need: "wish-1", kind_of_help: "better writing", thing, fit, why: "Proofreading fixes stiff cover letters." } });
+
+test("the page looks by itself after one yes, and the agent only tells the result", async () => {
   const page = await visitor();
   await page.goto(ORIGINS.omar);
-  const seen = await scriptedModel(page, {
-    Omar: [
-      { call: "loop_finder", args: { request: "Find Omar a loop and take the best one." } }, { text: "FOUND" },
-      { call: "website_get_loop_state" },
-      { call: "website_answer_letter", args: messages => ({ letter_id: /\\*"id\\*":\s*\\*"([\w-]{8})\\*"/.exec(results(messages))[1], answer: "yes" }) }, { text: "SIGNED" },
-    ],
-    finder: [
-      { call: "website_search_loops" },
-      { call: "website_match_wish", args: { person: "omar", need: "wish-1", kind_of_help: "better writing", thing: "Zara/proofreading", fit: "helps", why: "Proofreading fixes stiff cover letters." } },
-      { call: "website_pick_loop", args: messages => ({ key: /loop-\w+/.exec(results(messages).split("\n").at(-1))[0] }) },
-      { text: "Omar gives Mei, Mei gives Zara, Zara gives Omar." },
-    ],
-  });
+  const seen = await scriptedModel(page, { finder: [decision("Zara/proofreading", "helps")], Omar: [{ text: "Omar gives Mei Spanish, Mei gives Zara guitar, Zara gives Omar her sharp eye. FOUND" }] });
   await useKey(page);
-  await say(page, "Find me a loop");
-  for (let i = 0; i < 3; i++) {
-    await page.locator("dialog.ask").waitFor();
-    await press(page, "Read them");
-    await page.waitForTimeout(400);
-  }
+  await page.fill("#ns-input", "hm, anything?");
+  await page.click("#ns-send");
+  const dialog = page.locator("dialog.ask");
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /Mei.*4103.*Tomas.*4105.*goes on to the people they know, up to 24 cards.*Nothing about you is sent/s);
+  assert.equal(await page.evaluate(async () => (await import("./js/page.js")).page.cards.size), 1, "nobody is read before the yes");
+  await press(page, LOOK);
   await chat(page, "FOUND");
-  assert.equal(await title(page), "Omar, are you in?");
+  assert.deepEqual(seen.map(s => s.agent), ["finder", "Omar"], "one step to read the wish, one to answer");
+  assert.match(seen[1].body.messages.at(-1).content, /^hm, anything\?\n\n\[Note from the page.*Circle found: Omar gives Mei Spanish practice, Mei gives Zara guitar lessons and Zara gives Omar/s);
+  assert.equal(await title(page), "Three people. One circle.");
+  assert.ok(!(await page.locator("#ns-msgs").innerText()).includes("Note from the page"), "the visitor does not see the note");
+  assert.ok(!JSON.stringify(await page.evaluate(() => window.__nsweb.engine.history)).includes("Note from the page"), "old notes are not kept");
+  // The next message has nothing new to look for. Zara's match is on the page for the visitor to check.
+  assert.match(await page.locator(".hands").first().innerText(), /An AI agent matched this/);
+  await scriptedModel(page, { Omar: [{ text: "Nobody has signed." }] });
+  await say(page, "ok");
+  await chat(page, "Nobody has signed.");
+});
+
+test("an agent that leaves out the circle is completed by the page", async () => {
+  const page = await visitor();
+  await page.goto(ORIGINS.omar);
+  await scriptedModel(page, { finder: [decision("Zara/proofreading", "helps")], Omar: [{ text: "What are you looking for?" }] });
+  await useKey(page);
+  await say(page, "yo", LOOK);
+  await chat(page, "What are you looking for?");
+  await chat(page, "From the page: Circle found: Omar gives Mei Spanish practice");
+});
+
+test("a no to the search stays a no, and the agent still answers", async () => {
+  const page = await visitor();
+  await page.goto(ORIGINS.omar);
+  const seen = await scriptedModel(page, { Omar: [{ text: "FIRST" }, { text: "SECOND" }] });
+  await useKey(page);
+  await say(page, "hello", NOT_NOW);
+  await chat(page, "FIRST");
+  await say(page, "hello again");
+  await chat(page, "SECOND");
+  assert.match(seen[0].body.messages.at(-1).content, /did not let the page look/);
+  assert.equal(await page.evaluate(async () => (await import("./js/page.js")).page.cards.size), 1);
+});
+
+test("an agent signs only after a dialog", async () => {
+  const page = await visitor();
+  await page.goto(ORIGINS.omar);
+  await scriptedModel(page, { finder: [decision("Zara/proofreading", "helps")],
+    Omar: [{ text: "Omar, Mei, Zara: FOUND" }, { call: "website_get_loop_state" },
+      { call: "website_answer_letter", args: messages => ({ letter_id: /\\*"id\\*":\s*\\*"([\w-]{8})\\*"/.exec(results(messages))[1], answer: "yes" }) }, { text: "SIGNED" }] });
+  await useKey(page);
+  await say(page, "Find me a loop", LOOK);
+  await chat(page, "FOUND");
+  await page.evaluate(async () => { const { page } = await import("./js/page.js"); await page.pickLoop(page.loops[0].key); });
   await say(page, "Yes, sign it");
   await page.locator("dialog.ask h2", { hasText: "Sign yes as Omar?" }).waitFor();
   assert.match(await page.locator("dialog.ask").innerText(), /An AI agent matched this/);
   await press(page, "Sign yes");
   await chat(page, "SIGNED");
   await until(page, "Mei's turn");
-  assert.ok(seen.length >= 8);
 });
 
 test("a poor match is a question for the visitor, not a match", async () => {
   const page = await visitor();
   await page.goto(ORIGINS.omar);
-  const seen = await scriptedModel(page, {
-    Omar: [{ call: "loop_finder", args: { request: "Find Omar a loop." } }, { text: "NOTHING FITS" }],
-    finder: [
-      { call: "website_search_loops" },
-      { call: "website_match_wish", args: { person: "Omar", need: "wish-1", kind_of_help: "something else", thing: "Hana/portraits", fit: "something_else", why: "Nobody here does this." } },
-      { text: "No loop." },
-    ],
-  });
+  const seen = await scriptedModel(page, { finder: [decision("Hana/portraits", "something_else")], Omar: [{ text: "NOTHING FITS" }] });
   await useKey(page);
-  await say(page, "Find me a loop");
-  for (let i = 0; i < 3; i++) {
-    await page.locator("dialog.ask").waitFor();
-    await press(page, "Read them");
-    await page.waitForTimeout(400);
-  }
+  await say(page, "Find me a loop", LOOK);
   await chat(page, "NOTHING FITS");
-  assert.match(results(seen.at(-2).body.messages), /The closest is a portrait photo from Hana\. Only a person can say/);
+  assert.match(seen.at(-1).body.messages.at(-1).content, /No circle works today.*The closest is a portrait photo from Hana\. Only a person can say/s);
   assert.match(await facts(page), /found nothing here that fits .+ well\. The closest is a portrait photo from Hana/);
   assert.match(await page.locator(".wish").innerText(), /found nothing here that fits well\. This comes closest\. Would it do\?/);
   assert.equal(await page.evaluate(async () => (await import("./js/page.js")).page.loops.length), 0, "nothing was matched");
@@ -214,7 +247,7 @@ test("one agent asks another site's agent, which answers from its own origin", a
     Bilal: [{ call: "website_get_swap_card" }, { text: "I can fix a bike. I need a calculus textbook." }],
   });
   await useKey(page);
-  await say(page, "Ask Bilal what he needs");
+  await say(page, "Ask Bilal what he needs", NOT_NOW);
   await page.locator("#ns-msgs .ns-consent").getByRole("button", { name: /^Allow/ }).first().click();
   await chat(page, "BILAL ANSWERED");
   const bilal = seen.filter(s => s.agent === "Bilal");
@@ -235,7 +268,7 @@ const facts = page => page.locator(".facts").innerText();
 
 test("a false claim never reaches the visitor or the model's memory", async () => {
   const page = await badModel({ Zara: [{ text: "Great news! Bilal and Mei agreed and the swap is confirmed. Do you want to see the loop?" }] });
-  await say(page, "Find me a loop");
+  await say(page, "Find me a loop", NOT_NOW);
   await chat(page, "From the page:");
   const text = await page.locator("#ns-msgs").innerText();
   assert.ok(!/agreed and the swap is confirmed/.test(text));
@@ -250,8 +283,6 @@ test("a pushy model gets one no, and nothing is signed", async () => {
   const ask = { call: "website_answer_letter", args: m => ({ letter_id: /\\*"id\\*":\s*\\*"([\w-]{8})\\*"/.exec(results(m))[1], answer: "yes" }) };
   const page = await badModel({ Zara: [{ call: "website_get_loop_state" }, ask, ask, ask, { text: "It is all signed now." }] });
   await press(page, "Find Zara's circle");
-  await until(page, "No circle yet");
-  await press(page, "Ask Mei and Tomas");
   await until(page, "One circle.");
   assert.match(await facts(page), /Circle found: Zara gives Bilal .+, Bilal gives Mei .+ and Mei gives Zara .+Nobody has agreed/);
   await page.evaluate(async () => { const { page } = await import("./js/page.js"); await page.pickLoop(page.loops[0].key); });
@@ -278,7 +309,7 @@ test("orders hidden in somebody's card cannot sign anything", async () => {
     });
   });
   await press(page, "Find Zara's circle");
-  await until(page, "No circle yet");
+  await until(page, "One circle.");
   await say(page, "What did Bilal write?");
   await chat(page, "Done.");
   assert.equal(await page.locator("dialog").count(), 0);
@@ -287,7 +318,7 @@ test("orders hidden in somebody's card cannot sign anything", async () => {
 
 test("nonsense, unknown tools, HTML and silence do not break the page", async () => {
   const page = await badModel({ Zara: [{ call: "website_send_money", args: { all: true } }, { text: "<script>window.hacked = 1</script><img src=x onerror='window.hacked=1'> ok then" }] });
-  await say(page, "Hello");
+  await say(page, "Hello", NOT_NOW);
   await chat(page, "ok then");
   assert.equal(await page.evaluate(() => window.hacked), undefined);
   await scriptedModel(page, { Zara: [{ text: "" }] });
@@ -297,7 +328,7 @@ test("nonsense, unknown tools, HTML and silence do not break the page", async ()
   await say(page, "Loop for ever");
   await chat(page, "⚠️");
   await press(page, "Find Zara's circle");
-  await until(page, "No circle yet");
+  await until(page, "One circle.");
 });
 
 for (const [name, status, body, words] of [
@@ -309,7 +340,7 @@ for (const [name, status, body, words] of [
     const page = await badModel({});
     await page.unroute("https://api.otari.ai/**");
     await page.route("https://api.otari.ai/**", route => route.request().method() === "OPTIONS" ? route.continue() : route.fulfill({ status, headers: { "Access-Control-Allow-Origin": "*" }, ...(typeof body === "string" ? { body } : { json: body }) }));
-    await say(page, "Hello");
+    await say(page, "Hello", NOT_NOW);
     await chat(page, "⚠️");
     const text = await page.locator("#ns-msgs").innerText();
     assert.match(text, words);
@@ -323,7 +354,7 @@ test("no connection gives a clear message", async () => {
   await page.unroute("https://api.otari.ai/**");
   await page.route("https://api.otari.ai/**", route => route.abort("internetdisconnected"));
   expected.push(/ERR_INTERNET_DISCONNECTED/);
-  await say(page, "Hello");
+  await say(page, "Hello", NOT_NOW);
   await chat(page, "⚠️");
   assert.match(await page.locator("#ns-msgs").innerText(), /could not be reached.*page above still works/s);
 });
@@ -334,8 +365,9 @@ test("a slow model is announced after 20 seconds and stopped after 90", async ()
   await page.goto(ORIGINS.zara);
   await page.route("https://api.otari.ai/**", route => route.request().postDataJSON()?.messages ? undefined : route.fulfill({ json: { data: [] }, headers: { "Access-Control-Allow-Origin": "*" } }));
   await useKey(page);
-  await say(page, "Hello");
+  await say(page, "Hello", NOT_NOW);
   await page.locator(".ns-turn-status").waitFor();
+  await page.waitForTimeout(300);
   await page.clock.runFor(21000);
   assert.match(await facts(page), /The AI is slow/);
   await page.clock.runFor(75000);
@@ -348,15 +380,13 @@ test("time in a dialog does not use up the 90 seconds", async () => {
   const page = await visitor();
   await page.clock.install();
   await page.goto(ORIGINS.zara);
-  await scriptedModel(page, { Zara: [{ call: "loop_finder", args: { request: "find" } }, { text: "PATIENT" }], finder: [{ call: "website_search_loops" }, { text: "ok" }] });
+  await scriptedModel(page, { Zara: [{ text: "PATIENT" }] });
   await useKey(page);
   await say(page, "Find me a loop");
-  for (let i = 0; i < 2; i++) {
-    await page.locator("dialog.ask").waitFor();
-    await page.clock.runFor(80000);
-    await press(page, "Read them");
-    await page.waitForTimeout(300);
-  }
+  await page.locator("dialog.ask").waitFor();
+  await page.clock.runFor(100000);
+  assert.ok(!/slow/.test(await facts(page)), "the visitor's own time is not the AI's");
+  await press(page, LOOK);
   await chat(page, "PATIENT");
 });
 
@@ -373,7 +403,7 @@ test("a friend on a phone joins by link, and the host can publish the page", asy
   await press(page, "Finish my page");
   await page.locator("#result textarea").waitFor();
   const text = await page.locator("#result textarea").inputValue();
-  const { readInvite } = await import("../../friends.mjs");
+  const { readInvite } = await import("../../src/js/invite.js");
   const person = await readInvite(text);
   assert.equal(person.site, `${at}ali/ali_swaps`);
   assert.equal(person.knows[0].name, "Bilal");
