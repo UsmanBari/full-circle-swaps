@@ -1,0 +1,47 @@
+{
+  "about": "Made-up test visitors. None of them is a real person or a real user. Each set was written and committed before any wish in it was tried. The sets test four versions of the page, in order. In the fourth set each visitor also asks in their own words. 'helps' lists every offer that is a right answer. An empty list means that nobody in the demo can help, and then finding nothing is right.",
+  "first": [
+    { "id": "A1", "name": "Ayesha", "wish": "yar meri cycle ki chain bar bar utar jati hai, koi theek kar de", "helps": ["bilal:bike-repair"] },
+    { "id": "A2", "name": "Kamran", "wish": "calclus ki koi purani kitab chahiye, paper sar pe hain", "helps": ["zara:calculus-book"] },
+    { "id": "A3", "name": "Lena", "wish": "need sum1 to chek my assigment for speling mistaks b4 friday", "helps": ["zara:proofreading"] },
+    { "id": "A4", "name": "Noor", "wish": "linkedin k liye achi si tasveer, selfie wali nahi", "helps": ["hana:portraits"] },
+    { "id": "A5", "name": "Daud", "wish": "mujhe gitar sikhna hai bilkul zero se", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "A6", "name": "Sofia", "wish": "my room is freezing and the heater is dead", "helps": [] },
+    { "id": "A7", "name": "Imran", "wish": "koi ammi jaisa khana bana de, hostel ka khana kha kha ke thak gaya", "helps": [] },
+    { "id": "A8", "name": "Priya", "wish": "the bit of my bike that makes it stop doesnt", "helps": ["bilal:bike-repair"] },
+    { "id": "A9", "name": "Jonas", "wish": "i want to learn the piano, my neighbours will hate me", "helps": [] },
+    { "id": "A10", "name": "Hamza", "wish": "mera final year project ka report english mein theek nahi lagta", "helps": ["zara:proofreading"] },
+    { "id": "A11", "name": "Chloe", "wish": "smth nice for my grandmas wall, she keeps asking for a pic of me", "helps": ["hana:portraits"] },
+    { "id": "A12", "name": "Rehan", "wish": "my laptop screen has gone black pls help", "helps": [] }
+  ],
+  "second": [
+    { "id": "B1", "name": "Zainab", "wish": "integration by parts samajh nahi aati, kuch parhne ko chahiye", "helps": ["zara:calculus-book"] },
+    { "id": "B2", "name": "Viktor", "wish": "whell is bent after i hit a pothol", "helps": ["bilal:bike-repair"] },
+    { "id": "B3", "name": "Maham", "wish": "meri scholarship ki application koi parh ke bata de k theek hai ya nahi", "helps": ["zara:proofreading"] },
+    { "id": "B4", "name": "Ben", "wish": "want 2 learn a love song for my gf b4 her bday", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "B5", "name": "Tariq", "wish": "mujhe kal subah airport jana hai, koi chhor de", "helps": [] },
+    { "id": "B6", "name": "Elif", "wish": "someone to film my cousins wedding, whole day", "helps": [] }
+  ],
+  "third": [
+    { "id": "C1", "name": "Sana", "wish": "my essay has no brakes, it just goes on and on", "helps": ["zara:proofreading"] },
+    { "id": "C2", "name": "Luca", "wish": "my chords sound like two cats fighting", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "C3", "name": "Bushra", "wish": "limits aur derivatives ka rona hai, purani book bhi chalegi", "helps": ["zara:calculus-book"] },
+    { "id": "C4", "name": "Owen", "wish": "handle bar loose ho gaya hai, darr lagta hai chalate hue", "helps": ["bilal:bike-repair"] },
+    { "id": "C5", "name": "Fatima", "wish": "meri tasveer hamesha kharab aati hai, ek achi si chahiye", "helps": ["hana:portraits"] },
+    { "id": "C6", "name": "Diego", "wish": "my phone batery dies by noon every day", "helps": [] },
+    { "id": "C7", "name": "Hira", "wish": "singing lessons for my sisters mehndi", "helps": [] },
+    { "id": "C8", "name": "Umar", "wish": "koi mera CV dekh le, grammar ki galtiyan hain", "helps": ["zara:proofreading"] },
+    { "id": "C9", "name": "Marta", "wish": "a second hand lab coat size medium", "helps": [] },
+    { "id": "C10", "name": "Yusuf", "wish": "wanna strum something for my kids at bed time", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "C11", "name": "Nina", "wish": "puncture AGAIN, third one this month", "helps": ["bilal:bike-repair"] },
+    { "id": "C12", "name": "Saad", "wish": "koi mere kutte ko walk kara de jab meri class ho", "helps": [] }
+  ],
+  "fourth": [
+    { "id": "D1", "name": "Rabia", "wish": "my report sounds like google translate wrote it", "say": "koi madad mil sakti hai mujhe?", "helps": ["zara:proofreading"] },
+    { "id": "D2", "name": "Tobias", "wish": "bike makes a grinding noise when i pedal", "say": "any luck for me today?", "helps": ["bilal:bike-repair"] },
+    { "id": "D3", "name": "Kiran", "wish": "cooking gas khatam, ek din ke liye cylinder chahiye", "say": "anything you can do for me?", "helps": [] },
+    { "id": "D4", "name": "Ines", "wish": "a photo for my student card that isnt blurry", "say": "please look around for me", "helps": ["hana:portraits"] },
+    { "id": "D5", "name": "Adeel", "wish": "guitar pe pehla gana bajana hai, chords nahi aate", "say": "swap chahiye", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "D6", "name": "Mona", "wish": "help moving a sofa up 3 floors", "say": "who can help me out?", "helps": [] }
+  ]
+}
