@@ -13,6 +13,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
+    # A private copy of this repository must not publish anything.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
