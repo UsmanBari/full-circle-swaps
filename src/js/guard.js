@@ -6,7 +6,7 @@ import { newTurn } from "./page.js";
 
 const SLOW = 20000;
 
-export function guardChat(engine, page) {
+export function guardChat(engine, page, runAgent) {
   const chat = document.querySelector("#ns-msgs");
   const line = h("span", {});
   const strip = h("p", { class: "facts", role: "status" }, h("strong", {}, "What is true now: "), line);
@@ -20,11 +20,15 @@ export function guardChat(engine, page) {
   update();
 
   let timer;
+  const wait = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { slow = true; update(); }, SLOW);
+  };
   engine.trace.addEventListener("event", ({ detail }) => {
     if (detail.kind !== "run") return;
     if (detail.phase === "start") {
       page.turn = newTurn();
-      timer = setTimeout(() => { slow = true; update(); }, SLOW);
+      wait();
     } else if (detail.phase === "end") {
       clearTimeout(timer);
       slow = false;
@@ -34,13 +38,32 @@ export function guardChat(engine, page) {
 
   // Time that the visitor spends on one of this page's dialogs does not count as slow.
   let composition;
+  let looked = false;
   const make = engine._makeCtx?.bind(engine);
   if (make) {
     engine._makeCtx = options => {
-      if (options.isTop) composition = options.composition;
-      return make(options);
+      const context = make(options);
+      if (!options.isTop) return context;
+      composition = options.composition;
+      // The runtime lets a page bring its own runner. This one is the runtime's own, with one
+      // step before the first agent: the page looks for a circle and tells the agent the result.
+      const runner = context.externalRunner ?? runAgent;
+      context.externalRunner = async (local, agent, text, ...rest) => {
+        if (agent !== context.frontMan) return runner(local, agent, text, ...rest);
+        const hasKey = context.apiKey && context.apiKey !== "demo";
+        looked = hasKey && await page.lookFirst(request => decide(runner, local, request, rest));
+        return runner(local, agent, `${text}\n\n${page.note()}`, ...rest);
+      };
+      return context;
     };
-    page.pauseFor = ask => engine.askVisitor(ask, composition);
+    page.pauseFor = async ask => {
+      clearTimeout(timer);
+      try {
+        return await engine.askVisitor(ask, composition);
+      } finally {
+        wait();
+      }
+    };
   }
 
   // Check every answer before the chat shows it or the model can read it again.
@@ -53,13 +76,27 @@ export function guardChat(engine, page) {
       throw plain(error);
     }
     const { text, removed } = honest(result.text, page.truth());
-    if (removed.length || !text) {
-      result.text = [text, `**From the page:** ${removed.length ? "I took out a sentence that the signatures do not support. " : ""}${page.facts()}`].filter(Boolean).join("\n\n");
+    const missing = looked && !page.letter ? page.complete(text) : "";
+    looked = false;
+    if (removed.length || !text || missing) {
+      result.text = [text, `**From the page:** ${removed.length ? "I took out a sentence that the signatures do not support. " : ""}${removed.length || !text ? page.facts() : missing}`].filter(Boolean).join("\n\n");
       const last = engine.history.at(-1);
       if (last?.role === "assistant") last.content = result.text;
     }
     return result;
   };
+}
+
+/** One step of the agent that reads wishes. Its decision is all the page needs, not its words. */
+async function decide(runner, local, request, rest) {
+  const network = Object.create(local.network);
+  network.getAgentSpec = name => ({ ...local.network.getAgentSpec(name), max_steps: 1 });
+  try {
+    // With no parent span, the chat does not report this inner step as a failed agent.
+    await runner({ ...local, network }, "loop_finder", request, undefined, ...rest.slice(1));
+  } catch (error) {
+    if (!/used all 1 of its steps|step limit/i.test(error.message)) throw error;
+  }
 }
 
 /** Say in plain words what went wrong and what to do. */

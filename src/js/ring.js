@@ -7,7 +7,6 @@ const C = 300;
 const R = 208;
 const NODE = 47;
 const at = (angle, r = R) => [C + r * Math.cos(angle), C + r * Math.sin(angle)];
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function arc(from, to) {
   const [x1, y1] = at(from);
@@ -35,9 +34,10 @@ export class Ring {
    * @param hands  {from, to, color, art, yes} between those people
    * @param loop   true when the hands close the circle
    * @param center up to two lines of text
-   * @param done   true when everybody's yes is in, which sends the things round
+   * @param done   true when everybody's yes is in, so everybody has their thing
+   * @param arrive set when that has just happened: the things travel, and this runs at the end
    */
-  show({ people, hands = [], loop = false, center = [], done = false, sealed = false, label = "" }) {
+  show({ people, hands = [], loop = false, center = [], done = false, arrive = null, sealed = false, label = "" }) {
     cancelAnimationFrame(this.frame);
     this.svg.setAttribute("aria-label", label);
     this.svg.classList.toggle("is-done", done);
@@ -123,19 +123,26 @@ export class Ring {
         s("path", { class: "ring-seal", d: "M300 306a16 16 0 1 1-13 6.500" })));
       return;
     }
+    this.say(center);
+    this.svg.classList.toggle("is-full", done && !arrive);
+    if (done && !arrive) for (const { place, end } of movers) place(end);
+    if (arrive) this.deliver(movers, () => { this.svg.classList.add("is-full"); arrive(); });
+  }
+
+  /** The words in the middle. */
+  say(center) {
     this.center.replaceChildren(...center.map((line, i) => s("text", { class: i ? "ring-small" : "ring-big", x: C, y: C + (center.length > 1 ? (i ? 34 : 0) : 12), "text-anchor": "middle" }, line)));
-    if (done) this.deliver(movers);
   }
 
   /** Move every thing along its arc, from the person who gives it to the one who gets it. */
-  deliver(movers) {
-    if (calm()) return;
-    const began = performance.now() + 700;
+  deliver(movers, arrived) {
+    const began = performance.now() + 500;
     const step = now => {
-      const t = Math.min(1, Math.max(0, (now - began) / 2200));
+      const t = Math.min(1, Math.max(0, (now - began) / 1700));
       const eased = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
       for (const { place, mid, end } of movers) place(mid + (end - mid) * eased);
       if (t < 1) this.frame = requestAnimationFrame(step);
+      else arrived();
     };
     this.frame = requestAnimationFrame(step);
   }

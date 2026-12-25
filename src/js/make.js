@@ -8,6 +8,8 @@ import { pack } from "./invite.js";
 
 const COLORS = { Coral: "#ff6f4e", Yellow: "#ffc629", Mint: "#4fcfa6", Pink: "#ff9ecb", Sky: "#79b4ff", Lilac: "#b9a2ff", Lime: "#b5dd45", Sand: "#e3c8a0" };
 const ROWS = 3;
+/** The same words match by themselves, so the form suggests common ones. */
+const COMMON = ["guitar lessons", "Excel help", "Python help", "a CV check", "presentation practice", "English practice", "Urdu practice", "French practice", "a portrait photo", "video editing", "logo design", "a calculator", "a lab coat", "a calculus textbook", "a physics textbook", "a programming textbook", "clean lecture notes", "a bike repair", "laptop cleaning", "cooking lessons", "chess lessons", "football training", "a desk lamp", "a drawing set"];
 const $ = selector => document.querySelector(selector);
 const form = $("#form");
 // An invitation link: somebody else hosts the page, so there is nothing to upload.
@@ -30,13 +32,15 @@ export function guessArt(title) {
 
 function itemRow(side, i, item = {}, open = true) {
   return h("div", { class: "row", hidden: !open },
-    h("input", { type: "text", name: `${side}-title-${i}`, maxlength: 90, value: item.title, placeholder: side === "gives" ? ["guitar lessons", "a bike repair", ""][i] : ["a calculus textbook", "Spanish practice", ""][i], "aria-label": `${side === "gives" ? "Thing I give" : "Thing I need"} ${i + 1}`, required: i === 0 }),
+    h("input", { type: "text", name: `${side}-title-${i}`, maxlength: 90, value: item.title, list: "common", placeholder: side === "gives" ? ["guitar lessons", "a bike repair", ""][i] : ["a calculus textbook", "Spanish practice", ""][i], "aria-label": `${side === "gives" ? "Thing I give" : "Thing I need"} ${i + 1}`, required: i === 0 }),
     side === "gives" ? h("input", { type: "text", name: `${side}-note-${i}`, maxlength: 160, value: item.note, placeholder: "a detail, if you like", "aria-label": `Detail ${i + 1}` }) : null);
 }
 
 function fill(card) {
+  const first = invite ? Math.floor(Math.random() * Object.keys(COLORS).length) : 4;
+  if (!$("#common")) form.append(h("datalist", { id: "common" }, COMMON.map(value => h("option", { value }))));
   $("#colors").replaceChildren(...Object.entries(COLORS).map(([name, color], i) => h("label", { style: { "--c": color } },
-    h("input", { type: "radio", name: "color", value: color, checked: card ? card.color === color : i === 4 }), h("span", {}, name))));
+    h("input", { type: "radio", name: "color", value: color, checked: card ? card.color === color : i === first }), h("span", {}, name))));
   for (const side of ["gives", "needs"]) {
     const rows = Array.from({ length: ROWS }, (_, i) => itemRow(side, i, card?.[side][i], i === 0 || Boolean(card?.[side][i])));
     const add = h("button", { type: "button", class: "text add", onclick: () => {
@@ -185,12 +189,14 @@ if (invite) {
   $(".lead").textContent = `${invite.host} invited you. Say what you can give and what you need. It takes two minutes, and ${invite.host} puts your page online.`;
   for (const part of document.querySelectorAll("[data-own-host]")) part.remove();
   form.querySelector(".go").textContent = "Finish my page";
+  $("#back").textContent = `Back to ${invite.host}'s page`;
 }
-try {
+// On a class site there is no card next to this form.
+if (!invite) try {
   const raw = await (await fetch("swap-card.json")).json();
   const card = parseCard(raw, raw.site);
   $("#back").textContent = `Back to ${card.name}'s page`;
-  if (!card.demo && !invite) {
+  if (!card.demo) {
     old = card;
     fill(card);
     $("#title").textContent = "Change your page.";
