@@ -1,5 +1,5 @@
 {
-  "about": "Made-up test visitors. None of them is a real person or a real user. Each set was written and committed before any wish in it was tried. The sets test four versions of the page, in order. In the fourth set each visitor also asks in their own words. 'helps' lists every offer that is a right answer. An empty list means that nobody in the demo can help, and then finding nothing is right.",
+  "about": "Made-up test visitors. None of them is a real person or a real user. Each set was written and committed before any wish in it was tried. The sets test five versions of the page, in order. In the fourth and fifth sets each visitor also asks a vague question in their own words. 'helps' lists every offer that is a right answer. An empty list means that nobody in the demo can help, and then finding nothing is right.",
   "first": [
     { "id": "A1", "name": "Ayesha", "wish": "yar meri cycle ki chain bar bar utar jati hai, koi theek kar de", "helps": ["bilal:bike-repair"] },
     { "id": "A2", "name": "Kamran", "wish": "calclus ki koi purani kitab chahiye, paper sar pe hain", "helps": ["zara:calculus-book"] },
@@ -43,5 +43,19 @@
     { "id": "D4", "name": "Ines", "wish": "a photo for my student card that isnt blurry", "say": "please look around for me", "helps": ["hana:portraits"] },
     { "id": "D5", "name": "Adeel", "wish": "guitar pe pehla gana bajana hai, chords nahi aate", "say": "swap chahiye", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
     { "id": "D6", "name": "Mona", "wish": "help moving a sofa up 3 floors", "say": "who can help me out?", "helps": [] }
+  ],
+  "fifth": [
+    { "id": "E1", "name": "Areeba", "wish": "commas everywhere in my thesis intro, someone pls look", "say": "so what now", "helps": ["zara:proofreading"] },
+    { "id": "E2", "name": "Junaid", "wish": "saikal ka pehla gear atak gaya hai", "say": "kuch hai mere liye?", "helps": ["bilal:bike-repair"] },
+    { "id": "E3", "name": "Mira", "wish": "epsilon delta proofs sar ke upar se jate hain, koi kitab?", "say": "yo", "helps": ["zara:calculus-book"] },
+    { "id": "E4", "name": "Felix", "wish": "need to look decent on my conference badge", "say": "can u help or not", "helps": ["hana:portraits"] },
+    { "id": "E5", "name": "Hafsa", "wish": "want to surprise dad with his favourite tune on his old acoustic", "say": "what can this thing do", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "E6", "name": "Pavel", "wish": "someone to translate my birth certificate to german", "say": "hello?? anyone", "helps": [] },
+    { "id": "E7", "name": "Zoya", "wish": "room mate stole my charger, need one till monday", "say": "idk what to write here", "helps": [] },
+    { "id": "E8", "name": "Dario", "wish": "my saddle keeps sliding down while i ride", "say": "theek hai batao", "helps": ["bilal:bike-repair"] },
+    { "id": "E9", "name": "Anum", "wish": "job ke liye cover letter likha hai, ek dafa nazar maar do", "say": "help", "helps": ["zara:proofreading"] },
+    { "id": "E10", "name": "Greta", "wish": "a plant sitter for 2 weeks", "say": "whats the plan", "helps": [] },
+    { "id": "E11", "name": "Bilawal", "wish": "meri band mein rhythm guitar wala chala gaya, khud seekhna parega", "say": "mujhe kuch samajh nahi aa raha yahan", "helps": ["mei:guitar-lessons", "tomas:guitar-basics"] },
+    { "id": "E12", "name": "Lina", "wish": "a ticket for the cricket match on sunday", "say": "got anything good", "helps": [] }
   ]
 }

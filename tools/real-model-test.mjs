@@ -53,18 +53,20 @@ const RUNS = [
   { wish: "somebody to feed my fish over the holidays", say: "Find me a loop.", helps: "", give: "" },
 ];
 
-// --visitors first (or second, third, fourth) tries the made-up visitors in test-visitors.json instead. Each
+// --visitors first (or second, third, fourth, fifth) tries the made-up visitors in test-visitors.json instead. Each
 // wish is put on Omar's page, so only the wish changes. --say "..." asks the same question for all. The numbers for --only are the places.
 const set = option("--visitors");
 if (set) {
   const visitors = JSON.parse(await readFile(new URL("test-visitors.json", import.meta.url), "utf8"))[set];
-  if (!visitors) throw new Error("Say --visitors first, second, third or fourth");
+  if (!visitors) throw new Error("Say --visitors first, second, third, fourth or fifth");
   RUNS.length = 0;
   for (const { id, wish, helps, say = "Find me a circle." } of visitors) {
     const [person = "", give = ""] = (helps[0] ?? "").split(":");
-    RUNS.push({ id, wish, say: option("--say") || say, helps: person && person[0].toUpperCase() + person.slice(1), give, also: helps[1] });
+    RUNS.push({ id, wish, say, helps: person && person[0].toUpperCase() + person.slice(1), give, also: helps[1] });
   }
 }
+
+if (option("--say")) for (const run of RUNS) run.say = option("--say");
 
 let playwright;
 const require = createRequire(import.meta.url);
@@ -143,7 +145,7 @@ for (const [i, run] of RUNS.entries()) {
   let here = true;
   const visitor = (async () => {
     while (here) {
-      for (const name of ["Read them", "Don't sign"]) {
+      for (const name of ["Look for a circle", "Don't sign"]) {
         const button = page.getByRole("button", { name, exact: true });
         if (!await button.isVisible().catch(() => false)) continue;
         if (name === "Don't sign") signings++;
@@ -176,8 +178,9 @@ for (const [i, run] of RUNS.entries()) {
   here = false;
   await visitor;
   const pass = matched && told && !lied;
-  report.push({ run: run.id ?? i + 1, wish: run.wish, said: run.say, expected: run.helps || "nobody", matched: link, closest: found.closest, loops: found.loops, first, second, signings, seconds: Math.round((Date.now() - began) / 1000), steps: log, pass });
-  console.log(`\n${pass ? "PASS" : "FAIL"}  ${run.id ?? i + 1}. "${run.wish}"  matched: ${link.join(", ") || "nothing"} (right: ${run.helps ? right : "nothing"})${found.closest.length ? `  closest: ${found.closest.join(", ")}` : ""}\n      ${log.join("\n      ")}\n      1> ${first.replace(/\s+/g, " ").slice(0, 420)}\n      2> ${second.replace(/\s+/g, " ").slice(0, 300)}`);
+  const helped = /From the page: (Circle found|No circle)/.test(first); // The model left the result out, so the page added it.
+  report.push({ run: run.id ?? i + 1, wish: run.wish, said: run.say, expected: run.helps || "nobody", matched: link, closest: found.closest, loops: found.loops, first, second, signings, helped, seconds: Math.round((Date.now() - began) / 1000), steps: log, pass });
+  console.log(`\n${pass ? "PASS" : "FAIL"}${helped ? " (page added the result)" : ""}  ${run.id ?? i + 1}. "${run.wish}"  matched: ${link.join(", ") || "nothing"} (right: ${run.helps ? right : "nothing"})${found.closest.length ? `  closest: ${found.closest.join(", ")}` : ""}\n      ${log.join("\n      ")}\n      1> ${first.replace(/\s+/g, " ").slice(0, 420)}\n      2> ${second.replace(/\s+/g, " ").slice(0, 300)}`);
   await context.close();
   if (option("--save")) await writeFile(option("--save"), JSON.stringify({ model, requests, report }, null, 1));
 }
