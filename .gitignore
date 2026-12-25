@@ -3,9 +3,8 @@ dist/
 publish/
 origins.live.json
 
-# Private keys. The build makes new keys for the made-up demo people when there are none.
+# Private keys. demo-keys.json is not here: it belongs to the made-up demo people, on purpose.
 *-key.json
-demo-keys.json
 *.pem
 .env*
 
