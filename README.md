@@ -8,13 +8,15 @@ Each person has a small website of their own. It says what they can give and wha
 
 ## Try it
 
-You need Node.js 22 or newer.
+**Live:** https://usmanbari.github.io/full-circle-swaps/ is Zara's page. No AI key is needed.
+
+Or on your own computer, with Node.js 22 or newer:
 
 ```shell
 npm start
 ```
 
-Open http://localhost:4101/, which is Zara's page. No AI key is needed.
+Open http://localhost:4101/.
 
 1. **Find Zara's circle.** The page reads the public cards of Bilal and Hana. There is no circle yet.
 2. **Ask Mei and Tomas.** They are friends of friends. Now there is a circle of three.
