@@ -14,6 +14,19 @@ One GitHub account is one web address, with a folder for each person. A browser 
 
 Write the addresses in a file like `origins.local.json`, run `node build.mjs --origins that-file.json`, and upload each folder in `dist`.
 
+## A class
+
+Open **For a class** on any page (`class.html`). It needs no tools:
+
+1. Download the starter site and upload the zip to a static host. Cloudflare Pages takes a zip of up to 1,000 files ("Upload assets"), and a class of 40 makes about 630. You need a free account there.
+2. Open your new address. It has a message with a link for your class.
+3. Each person fills in the form on their phone and sends you a short text. Paste all the texts into the box. The page shows who is in and which circles already work.
+4. Download the full site and upload it in the same place.
+
+Each person's key stays in their own browser. Everybody has their own page, agent network and card, and links to six classmates. GitHub Pages works too, but its upload form takes only 100 files at a time, so use Git there.
+
+We tested this from start to finish with six made-up students in six browsers, on a local server. We have not tried it on Cloudflare itself.
+
 ## Pages for people without a host
 
 You can host a page for somebody who has none. They need only a phone.
