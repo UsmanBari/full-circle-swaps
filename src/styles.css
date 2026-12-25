@@ -205,6 +205,15 @@ dialog::backdrop { background: rgb(26 20 48 / .7); }
   .panel .go, .row:not(.act) > .go, .body > .go { width: 100%; }
   .panel { padding: 1.1rem 1.2rem; gap: .8rem; }
 }
+/* On a small laptop, the first button must be on the first screen too. */
+@media (min-width: 861px) and (max-height: 720px) {
+  .is-home .top { padding-block: .5rem; }
+  .is-home .stage { padding-top: .25rem; }
+  .is-home #title { font-size: clamp(2.1rem, 3.9vw, 3.3rem); margin-bottom: .8rem; }
+  .is-home .body { gap: .7rem; }
+  .is-home .lead { font-size: 1.125rem; }
+  .is-home .deal p { padding: .45rem 1rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
