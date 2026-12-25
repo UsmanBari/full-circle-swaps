@@ -1,0 +1,8 @@
+{
+  "zara": "http://localhost:5201/full-circle/zara/",
+  "bilal": "http://localhost:5202/full-circle/bilal/",
+  "mei": "http://localhost:5201/full-circle/mei/",
+  "hana": "http://localhost:5202/full-circle/hana/",
+  "tomas": "http://localhost:5201/full-circle/tomas/",
+  "omar": "http://localhost:5202/full-circle/omar/"
+}
