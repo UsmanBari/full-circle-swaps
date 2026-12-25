@@ -28,12 +28,14 @@ function review(standard, items) {
 }
 
 async function startAssistant() {
-  const base = new URL("./", import.meta.url).href;
+  // On a class site, the shared files are one folder above the person's own.
+  const base = new URL("./", location.href).href;
   const { boot } = await import("./runtime/index.js");
-  const { engine } = await boot("#agent-app", { originUrl: base, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", base).href });
+  const { engine } = await boot("#agent-app", { originUrl: base, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", import.meta.url).href });
   const standard = engine.onActionConfirm;
   engine.onActionConfirm = items => review(standard, items);
-  guardChat(engine, page);
+  const { runAgentManual } = await import("./runtime/runner.js");
+  guardChat(engine, page, runAgentManual);
   const needsKey = !engine.byokKey || engine.byokKey === "demo";
   status.textContent = needsKey ? "To talk to the agent, add your own AI key under AI model settings." : "The agent is ready.";
   // Keyboard users must be able to scroll the chat.

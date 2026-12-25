@@ -11,6 +11,15 @@
     <link rel="preload" href="fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="theme.css">
+    <link rel="modulepreload" href="js/page.js">
+    <link rel="modulepreload" href="js/card.js">
+    <link rel="modulepreload" href="js/loop.js">
+    <link rel="modulepreload" href="js/letter.js">
+    <link rel="modulepreload" href="js/ring.js">
+    <link rel="modulepreload" href="js/dom.js">
+    <link rel="modulepreload" href="js/claims.js">
+    <link rel="modulepreload" href="js/guard.js">
+    <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="site.js"></script>
   </head>
   <body class="is-home">
@@ -20,6 +29,7 @@
       <nav aria-label="Page">
         <a href="#assistant" id="nav-agent">My agent</a>
         <a href="make.html">Make your own</a>
+        <a href="class.html" class="wide">For a class</a>
       </nav>
     </header>
 
@@ -32,14 +42,14 @@
     <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
       <div class="assistant-intro">
         <h2 id="assistant-heading">Ask my agent</h2>
-        <p>Everything above works without AI. With your own AI key, two agents run in your browser. One speaks for me and can ask my friends' agents. The other finds circles and reads the wishes that code cannot match, such as “somebody to stop my cover letters sounding like a robot”.</p>
+        <p>Everything above works without AI. With your own AI key, two agents run in your browser. One speaks for me and can ask my friends' agents. The other reads wishes that code cannot match.</p>
         <p class="assistant-note">Your messages and the public cards on this page go to the AI provider you choose below. Your key stays in this browser. You confirm every yes or no before it is signed.</p>
         <figure class="recorded" id="recorded" hidden>
-          <figcaption>A real talk with Omar's agent, recorded on 24 December 2026 with a small open model (Qwen3.5-4B). Omar's wish was “somebody to stop my cover letters sounding like a robot”.</figcaption>
-          <p class="you">Find me a loop.</p>
-          <p>There is a loop where Omar gives Spanish practice to Mei, Mei gives guitar lessons to Zara, and Zara gives proofreading help to Omar. No one has signed yet.</p>
+          <figcaption>A real talk with Omar's agent, recorded on 25 December 2026 with a small open model (Qwen3.5-4B). Omar's wish was “somebody to stop my cover letters sounding like a robot”.</figcaption>
+          <p class="you">hey, anything here for me?</p>
+          <p>Hey, I can see a swap loop here: Omar gives Spanish practice to Mei, Mei gives guitar lessons to Zara, and Zara gives Omar a sharp eye for essays. No one has agreed to this yet, so you'd need to press "I'm in. Sign as Omar" to join it.</p>
           <p class="you">Great, take that one. Is it agreed now?</p>
-          <p>No, nothing is agreed yet. The loop is still open.</p>
+          <p>No, the loop is not agreed yet. Omar still needs to press "I'm in. Sign as Omar" to join it.</p>
         </figure>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. The rest of the page still works.</p>
       </div>
@@ -55,7 +65,7 @@
 
     <footer class="foot">
       <div id="webring" class="webring"></div>
-      <p>This is a plain static website. It publishes <a href="swap-card.json">my swap card</a>, <a href="agent-manifest.json">an agent manifest</a> and <a id="network-link" href="agent-manifest.json">an agent network</a> that other sites can call. There is no server, no account and no list of members.</p>
+      <p>This is a plain static website. It publishes <a href="swap-card.json">my swap card</a>, <a href="agent-manifest.json">an agent manifest</a> and <a id="network-link" href="agent-manifest.json">an agent network</a> that other sites can call. There is no server, no account and no list of members. <a href="class.html">Start a circle in your class</a>.</p>
     </footer>
   </body>
 </html>
