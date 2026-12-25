@@ -18,9 +18,8 @@ npm start
 
 Open http://localhost:4101/.
 
-1. **Find Zara's circle.** The page reads the public cards of Bilal and Hana. There is no circle yet.
-2. **Ask Mei and Tomas.** They are friends of friends. Now there is a circle of three.
-3. **Sign as Zara**, then take the letter to Bilal's site, then to Mei's. Say yes on each.
+1. **Find Zara's circle.** The page asks Bilal's and Hana's pages. Nobody fits yet, so it goes on to the people they know. With Mei there is a circle of three.
+2. **Sign as Zara**, then take the letter to Bilal's page, then to Mei's. Say yes on each.
 
 To see a repair, say **no** as Mei and take the letter back to Zara. Her page finds a circle of four that keeps Bilal.
 
@@ -41,6 +40,7 @@ The code calls a circle a *loop*.
 | Letter | One proposed circle that travels inside a link. Each person signs yes or no on their own site with their own key. | `src/js/letter.js` |
 | Agents | Two for each site. One speaks for the person and can ask friends' agents. The other works with the circle finder and reads wishes that code cannot match. | `src/js/make-site.js` |
 | Make your own page | A form that builds a whole site, in the browser, as a zip. | `src/make.html` |
+| For a class | One student sets up pages for a whole class, with no tools and no server. | `src/class.html` |
 
 ### What the AI does, and what it does not do
 
@@ -59,7 +59,7 @@ Without a key, everything except the chat works. The search, the six sites and t
 
 ## The Open Agentic Web spec
 
-Every site conforms on its own. The official Stage 1 check (`conformance/check_site.mjs`) gives **PASS** for all six on this computer. No key was set, so it skipped its one real model request.
+Every site conforms on its own. The official Stage 1 check (`conformance/check_site.mjs`) gives **PASS** for all six, on the live pages and on this computer, and for the pages of a class. No key was set, so it skipped its one real model request.
 
 | Spec | Here |
 | --- | --- |
@@ -67,16 +67,17 @@ Every site conforms on its own. The official Stage 1 check (`conformance/check_s
 | §3.1 Browser runtime | The challenge's own runtime, unmodified |
 | §3.1 Site actions | Seven actions. Signing is `irreversible` and always asks |
 | §3.2 Loading a peer | Friends' networks are tools, each after a consent card |
-| §3.2 Consent before contact | Cards are read only after the page lists every address |
+| §3.2 Consent before contact | The page names the first cards it reads and says that it goes on to the people they know. It starts only after a yes |
 | §4 Bring your own key | Otari by default. Any provider that allows browser calls works |
 | §5 Untrusted input | Other people's cards and letters are checked, cut to size and shown only as text |
 
-Two notes. When several people share one address, the challenge's runtime shows no consent card between them, because the browser sees one site. And a visitor allows one group of listed addresses with one button, and that lasts for the visit in that tab.
+Two notes. When several people share one address, the challenge's runtime shows no consent card between them, because the browser sees one site. And one yes covers up to 24 cards, for the visit in that tab.
 
 ### When the AI is wrong, slow or pushy
 
 - Before an answer is shown, code compares it with the signatures and takes out sentences that claim a deal that does not exist (`src/js/claims.js`). It reads English. For any other language, there is the line under the chat, which always says what is really agreed.
 - An agent can ask for a signature, but only a person can press the button. After a no, it cannot ask again until the visitor writes a new message.
+- The page looks for a circle itself before the agent answers, and gives it the result with the visitor's message (`src/js/guard.js`). If an answer leaves the circle out, the page adds it.
 - When nothing on offer fits a wish, the page says so. If something comes close, the page names it and asks the visitor, and does not make the match itself.
 - An agent may match at most five things for one message. Each match is marked and can be removed.
 - A wrong key, a used-up key, a dead connection and an answer that takes over 90 seconds each give a plain message. The rest of the page keeps working.
@@ -84,20 +85,21 @@ Two notes. When several people share one address, the challenge's runtime shows 
 ## Tests
 
 ```shell
-npm test                        # 32 tests: circles, repair, cards, letters, false claims
+npm test                        # 35 tests: circles, repair, cards, letters, false claims, class links
 node build.mjs                  # builds all six sites and runs the official build check
 npm i --no-save playwright && npx playwright install chromium
-node tests/e2e/run.mjs          # 20 tests in a real browser (stop "npm start" first)
+node tests/e2e/run.mjs          # 23 tests in a real browser (stop "npm start" first)
 node tests/e2e/pages.mjs        # the same circle in both GitHub Pages layouts
+node tests/e2e/class.mjs        # six made-up students start a class circle, start to finish
 ```
 
 The circle finder is compared with a slow full search on 300 random towns. In the browser tests, a script plays the AI model, also as a liar and as a pushy one. They prove the wiring, not how well a real model behaves.
 
 ### With a real model
 
-`tools/real-model-test.mjs` asks a real model to find a circle on the real page. We wrote 36 **made-up test visitors** in `tools/test-visitors.json`. None of them is a real person or a real user. Their wishes have typos, Roman Urdu, figures of speech ("my essay has no brakes") and 12 things that nobody in the demo can give. Each set was written before any wish in it was tried. The visitor's wish is put on Omar's page, and the model has to pick the right thing, or find that nothing fits.
+`tools/real-model-test.mjs` asks a real model to find a circle on the real page. We wrote 48 **made-up test visitors** in `tools/test-visitors.json`. None of them is a real person or a real user. Their wishes have typos, Roman Urdu, figures of speech ("my essay has no brakes") and 16 things that nobody in the demo can give. Each set was written before any wish in it was tried. The visitor's wish is put on Omar's page, and the model has to pick the right thing, or find that nothing fits.
 
-All of this ran on 24 December 2026 with a small open model (Qwen3.5-4B, 4-bit) on two processor cores.
+All of this ran on 24 and 25 December 2026 with a small open model (Qwen3.5-4B, 4-bit) on two processor cores.
 
 | Made-up visitors | What was tested | Right on the first try |
 | --- | --- | --- |
@@ -105,19 +107,21 @@ All of this ran on 24 December 2026 with a small open model (Qwen3.5-4B, 4-bit) 
 | Second set, 6 | A stricter version, made to stop forced matches | **3 of 6** |
 | Third set, 12 | A version that also names the closest thing, and asks | 12 of 12 |
 | Fourth set, 6 | Vague questions, such as "any luck for me today?" | **0 of 6** |
+| Fifth set, 12 | New vague questions, such as "yo". Now the page itself looks for the circle before the agent speaks | 11 of 12 |
 
-- The stricter version refused good matches, so we dropped it. The six wishes that it was tested on then worked: 6 of 6, but by then we knew them.
-- With vague questions the agent talks about the card and does not search. After two more changes it was 2 of 6. With "Find me a circle", the same six wishes gave 6 of 6. So the line under the chat now says how to ask.
-- A larger model (Qwen3.5-9B) got 3 of 6 with the vague questions. It needed about 8 minutes for each circle on this computer, so we did not run the other sets with it. No large hosted model has been tested yet.
-- Before these visitors we used 15 other wishes while building: 13 were right on the first try. One miss matched "my gears jump on every hill" to guitar lessons. It now finds the bike repair.
-- No model signed anything, and we saw no false "it is agreed" reach the visitor. In the first set it mixed up names in 3 of 12 answers. The line under the chat gives the names straight from the page.
+- The stricter version refused good matches, so we dropped it.
+- With vague questions, the agent used to talk about the card and not search. Better instructions only brought it to 2 of 6. So we moved the search out of the agent's hands: the page looks first, and the agent tells the result. A message now takes two requests to the model. It was five or six.
+- The one miss in the fifth set: "my saddle keeps sliding down while i ride". The model wanted "a saddle repair" and did not see that a bike repair covers it. The page said that nothing fits.
+- A larger model (Qwen3.5-9B) got 3 of 6 on the fourth set, before the page looked first. It was too slow on this computer for the other sets. No large hosted model has been tested yet.
+- Before these visitors we used 15 other wishes while building: 13 were right on the first try.
+- No model signed anything, and we saw no false "it is agreed" reach the visitor. Models do mix up names now and then when they retell a circle: 3 of 12 answers in the first set, 1 of 12 in the fifth. The line under the chat gives the names straight from the page.
 
 These numbers are small, and one demo with six people is an easy place to search. They show that the wiring works with a real model. They do not show how it does with hundreds of offers.
 
 ```shell
 npm i --no-save playwright-core     # uses the Chrome or Edge you already have
 GROQ_API_KEY=... node tools/real-model-test.mjs groq
-node tools/real-model-test.mjs local http://127.0.0.1:8088/v1 --patient --visitors third
+node tools/real-model-test.mjs local http://127.0.0.1:8088/v1 --patient --visitors fifth
 ```
 
 ## How much a circle helps
@@ -127,7 +131,7 @@ node tools/real-model-test.mjs local http://127.0.0.1:8088/v1 --patient --visito
 ## More
 
 - `docs/FORMAT.md`: the swap card and the letter, for your own site
-- `docs/HOSTING.md`: put it online, also for friends who have no host
+- `docs/HOSTING.md`: put it online, also for a class or for friends who have no host
 
 ## Limits
 
@@ -135,7 +139,7 @@ node tools/real-model-test.mjs local http://127.0.0.1:8088/v1 --patient --visito
 - There is no shared record. The same person could sign two letters for one book. Each person has to keep track of what they promised.
 - A letter's link shows the names and things in that circle to anybody who has the link.
 - Cards are public. Do not put a phone number or an address on one.
-- The six people in the demo are made up. The first build makes keys for them, and their sites publish those keys on purpose, so that you can play all of them. A real person's key stays in their own browser and key file.
+- The six people in the demo are made up. Their keys are in `demo-keys.json` and on their sites on purpose, so that you can play all of them and an open letter still works after an update. A real person's key stays in their own browser and key file.
 
 ## Licence
 

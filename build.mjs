@@ -31,16 +31,18 @@ const siteOf = slug => {
 };
 
 // The demo people's keys are public on purpose, so that anybody can play all six people.
-// They are made once, so letters stay valid from one build to the next.
+// They are kept in the repository, so an open letter still works after an update.
 const keyFile = join(ROOT, "demo-keys.json");
 const keys = existsSync(keyFile) ? JSON.parse(await readFile(keyFile, "utf8")) : {};
+let made = 0;
 for (const { slug } of PEOPLE) {
   if (keys[slug]) continue;
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
   const { kty, crv, x, y, d } = await crypto.subtle.exportKey("jwk", pair.privateKey);
   keys[slug] = { kty, crv, x, y, d };
+  made++;
 }
-await writeFile(keyFile, `${JSON.stringify(keys, null, 2)}\n`);
+if (made) await writeFile(keyFile, `${JSON.stringify(keys, null, 2)}\n`);
 
 const people = [
   ...PEOPLE.map(person => ({

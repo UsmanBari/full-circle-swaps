@@ -1,0 +1,45 @@
+{
+  "note": "The six demo people are made up, and their keys are public on purpose, so that anybody can play all of them. They stay the same in every build, so an open letter still works after an update. Never put a real person's key here.",
+  "zara": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "Zx363DsBQXTPCZUoF1gqXu_ysO3GQl7AKQ5_oXs3JFI",
+    "y": "SOMFmDumM1UA-159BR665iRGDEUKuIFAXUvOGeBrrfE",
+    "d": "aZGZvfzThG1tX1fYL7XonZ3T3vP8XcLME5LS0xyg4lg"
+  },
+  "bilal": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "ACUpxdJFgS9iTT1rWKeV_HpQqTW17KHB6Cb45qcO6nE",
+    "y": "3vdCsGNelmonjZCuGpkEEN1i8ukiUla3s6qF9_fdv7o",
+    "d": "Dq4opDpAkhLwboFQPVsH826O_q3TXRlK9bobewSnvQw"
+  },
+  "mei": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "fiyDK-LiF_Lc9fXI_PvZAKjfqBBHYXj6Gng1jKq_Zcs",
+    "y": "qbzuLiFhqYAF6-j0gvjS94jDvlkWD8x7Cg47uw3C5Yk",
+    "d": "E6LexGw8SrADH2dfuhHluKj7IweujzWDEnInGmNGlZ4"
+  },
+  "hana": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "JCpddZ-QnAi-b6hSr4O1w6D8ZgOeaRQseoNRgr1WUgY",
+    "y": "mhSYZtohlf62cvBs5OUiCppj_eWSS3spRb1Ux0M_Jdk",
+    "d": "OYy6bZr5lOtu905fAajJuywngB0ZhydfoDHorK0J71s"
+  },
+  "tomas": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "9TjGpsu24nnJTQpD095qphzA0uAUZRFVRiuuBSxAX3Y",
+    "y": "IqJbo0_RKu84pKkfAaEaY80ofJXrxJsWgOk-JHqgAXQ",
+    "d": "CqlahG0A6DM5V4OjXBlhb7KYaP83SxLJ8cOcuQX8Z4A"
+  },
+  "omar": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "9lynYg0rpswm7rD0IhINJ7BTDotOaJbP-gtjweE6aO4",
+    "y": "QaycT0sRKc-gss69AFtUD0oI1PVeWfDZKa9zlwngvZ0",
+    "d": "qc-6oaLir4G5lu_N7inU_1JelCMENZeMurCM-hQ8r_0"
+  }
+}

@@ -6,25 +6,12 @@ import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { baseOf, networkOf, parseCard } from "./src/js/card.js";
-import { swapCard } from "./src/js/make-site.js";
+import { baseOf } from "./src/js/card.js";
 import { findLoops } from "./src/js/loop.js";
-import { unpack, INVITE } from "./src/js/invite.js";
+import { readInvite } from "./src/js/invite.js";
 
 const FOLDER = join(dirname(fileURLToPath(import.meta.url)), "friends");
 const [command, value] = process.argv.slice(2);
-
-/** Check what a friend sent, exactly as strictly as a card from an unknown site. */
-export async function readInvite(text) {
-  const found = text.match(new RegExp(`${INVITE}([\\w-]+)`));
-  if (!found) throw new Error(`That is not a page. It must start with ${INVITE}`);
-  const person = await unpack(found[1]);
-  const card = parseCard(swapCard({ ...person, demo: false }), person.site);
-  const slug = networkOf(card.site).replace(/_swaps$/, "");
-  if (!/^[a-z0-9]{1,20}$/.test(slug) || !baseOf(card.site).endsWith(`/${slug}/`)) throw new Error("The page's address and name do not fit together");
-  const { site, name, color, about, gives, needs, knows, key } = card;
-  return { slug, name, color, ...(about ? { about } : {}), gives, needs, knows, site, publicKey: key };
-}
 
 async function all() {
   if (!existsSync(FOLDER)) return [];
