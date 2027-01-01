@@ -69,6 +69,11 @@ select, input[type="text"], input[type="url"], input[type="file"], textarea { wi
 .wish .row { width: 100%; }
 .closest { justify-content: space-between; }
 .wish select { flex: 1 1 14rem; width: auto; min-width: 0; }
+.beyond .row { width: 100%; flex-wrap: nowrap; gap: .75rem; }
+.beyond input { flex: 1 1 8rem; width: auto; min-width: 0; }
+.beyond button { flex: none; }
+.beyond-answer, .beyond-answer ul { display: grid; gap: .8rem; }
+.beyond-answer:empty { display: none; }
 details { width: 100%; }
 summary { cursor: pointer; font-weight: 650; padding: .6rem 0; }
 details > :not(summary) { margin-top: .5rem; }
