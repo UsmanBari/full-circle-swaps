@@ -6,7 +6,7 @@ import { writeLetter, answerLetter, checkLetter, letterId, nextStop, packLetter,
 import { h, art, list, count, place } from "./dom.js";
 import { Ring } from "./ring.js";
 import { honest } from "./claims.js";
-import { RAYO, askRayo, searchWords } from "./beyond.js";
+import { RAYO, EXAMPLE, askRayo, searchWords } from "./beyond.js";
 
 // Several people can live in folders of one address, which share browser storage. So each
 // entry names its page.
@@ -748,10 +748,11 @@ Answer the visitor's message in one to three short sentences. If it is vague, a 
         this.beyond = { words: query, problem: true };
       }
       button.disabled = false;
-      answer.replaceChildren(...this.beyondAnswer());
+      answer.replaceChildren(...this.beyondAnswer(tryWords));
     };
+    const tryWords = example => { words.value = example; words.form.requestSubmit(); };
     const button = h("button", { type: "submit" }, "Ask Rayo");
-    const answer = h("div", { class: "beyond-answer", role: "status" }, this.beyondAnswer());
+    const answer = h("div", { class: "beyond-answer", role: "status" }, this.beyondAnswer(tryWords));
     return h("details", { class: "beyond", open: open || Boolean(this.beyond.words) },
       h("summary", {}, `Look beyond ${this.me.name}'s friends`),
       h("div", { class: "panel" },
@@ -761,11 +762,16 @@ Answer the visitor's message in one to three short sentences. If it is vague, a 
         answer));
   }
 
-  beyondAnswer() {
+  beyondAnswer(tryWords) {
     const { words, found, problem } = this.beyond;
     if (!words) return [];
     if (problem) return [h("p", {}, "Rayo did not answer. Try again in a moment.")];
-    if (!found.length) return [h("p", {}, `Rayo knows no site that fits “${words}” either. Other words may help.`)];
+    if (!found.length) {
+      return [
+        h("p", {}, `Rayo knows no site that fits “${words}” either. Other words may help.`),
+        words === EXAMPLE ? null : h("div", { class: "row" }, h("button", { type: "button", onclick: () => tryWords(EXAMPLE) }, `Ask Rayo for “${EXAMPLE}”`)),
+      ].filter(Boolean);
+    }
     return [
       h("ul", { class: "others" }, found.map(f => h("li", {}, h("a", { href: f.url, rel: "noreferrer" }, f.name), f.about ? ` ${f.about}` : ""))),
       h("p", { class: "small" }, "These are other people's sites, and some are only demos. This page has not checked them, and they are not part of a circle."),

@@ -6,6 +6,8 @@ import { isSite, baseOf } from "./card.js";
 
 export const RAYO = { site: "https://akshit9162.github.io/rayo/rayo", name: "Rayo", tool: "rayo_rayo", page: "https://akshit9162.github.io/rayo/" };
 const SHOWN = 3;
+/** Words that Rayo had answers for, offered when the visitor's own words find nothing. */
+export const EXAMPLE = "borrow tools";
 
 /** "a bike repair" -> "bike repair": what to look for, in the words of the card. */
 export const searchWords = title => title.replace(/^(an?|the|some|somebody|someone)\s+/i, "").slice(0, 120);
