@@ -99,7 +99,7 @@ Two notes. When several people share one address, the challenge's runtime shows 
 npm test                        # 39 tests: circles, repair, cards, letters, false claims, class links, looking beyond
 node build.mjs                  # builds all six sites and runs the official build check
 npm i --no-save playwright && npx playwright install chromium
-node tests/e2e/run.mjs          # 26 tests in a real browser (stop "npm start" first)
+node tests/e2e/run.mjs          # 27 tests in a real browser (stop "npm start" first)
 node tests/e2e/pages.mjs        # the same circle in both GitHub Pages layouts
 node tests/e2e/class.mjs        # six made-up students start a class circle, start to finish
 ```
