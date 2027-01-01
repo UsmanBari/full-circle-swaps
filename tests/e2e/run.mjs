@@ -450,6 +450,83 @@ test("a new person makes a page, puts it online and closes a loop with a real ke
   await until(page, "Full circle.");
 });
 
+/** A stand-in for Rayo, another team's site: its bridge, with one fixed answer. */
+async function fakeRayo(page, results) {
+  const asked = [];
+  await page.route("https://akshit9162.github.io/**", route => route.request().url().endsWith("bridge/action-bridge.html")
+    ? route.fulfill({ contentType: "text/html", body: `<script>
+      const protocol = "nsdeploy-actions-v1";
+      const call = setInterval(() => parent.postMessage({ protocol, type: "ready" }, "*"), 50);
+      addEventListener("message", event => {
+        if (event.data?.type !== "connect") return;
+        clearInterval(call);
+        event.ports[0].onmessage = async ({ data }) => {
+          await fetch("asked?" + encodeURIComponent(JSON.stringify(data)));
+          event.ports[0].postMessage({ id: data.id, ok: true, value: { ok: true, results: ${JSON.stringify(results)} } });
+        };
+      });
+    </script>` })
+    : (asked.push(JSON.parse(decodeURIComponent(new URL(route.request().url()).search.slice(1)))), route.fulfill({ body: "" })));
+  return asked;
+}
+
+test("looking beyond the circle asks another team's site, only after a press, and sends only the words", async () => {
+  const page = await visitor();
+  const asked = await fakeRayo(page, [
+    { networkUrl: "https://cafe.example/cafe", name: "Repair Café <img src=x onerror=window.hacked=1>", description: "Fixes bikes.", coverage: 1, cover: 1 },
+    { networkUrl: "https://near.example/miss", name: "Near miss", coverage: 0.5, cover: 0.5 },
+  ]);
+  const hosts = new Set();
+  page.on("request", request => hosts.add(new URL(request.url()).host));
+  await page.goto(ORIGINS.mei);
+  await press(page, "Find Mei's circle");
+  await until(page, "One circle.");
+  await page.getByText("Look beyond Mei's friends").click();
+  assert.ok(!hosts.has("akshit9162.github.io"), "opening the panel contacts nobody");
+  assert.match(await page.locator(".beyond").innerText(), /akshit9162\.github\.io out of sight, and sends it only these words/);
+  await press(page, "Ask Rayo");
+  await page.locator(".beyond-answer li").waitFor();
+  assert.equal(await page.locator(".beyond-answer li").count(), 1, "the near miss is left out");
+  assert.match(await page.locator(".beyond-answer").innerText(), /has not checked them, and they are not part of a circle/);
+  assert.equal(await page.evaluate(() => window.hacked), undefined);
+  assert.equal(asked.length, 1);
+  assert.deepEqual({ name: asked[0].name, args: asked[0].args, slyData: asked[0].slyData }, { name: "search_agentic_web", args: { query: "bike repair", limit: 8 }, slyData: {} });
+  // The answer stays when the page draws itself again.
+  await page.evaluate(async () => (await import("./js/page.js")).page.render());
+  assert.equal(await page.locator(".beyond-answer li").count(), 1);
+});
+
+test("a search engine that does not answer leaves the page as it was", async () => {
+  const page = await visitor();
+  await page.route("https://akshit9162.github.io/**", route => route.fulfill({ status: 503, contentType: "text/html", body: "down" }));
+  expected.push(/status of 503/);
+  await page.goto(ORIGINS.mei);
+  await press(page, "Find Mei's circle");
+  await until(page, "One circle.");
+  await page.getByText("Look beyond Mei's friends").click();
+  await press(page, "Ask Rayo");
+  await page.getByText("Rayo did not answer").waitFor({ timeout: 15000 });
+  assert.equal(await title(page), "Three people. One circle.");
+});
+
+test("the agent asks Rayo only after a consent card that names it", async () => {
+  const page = await visitor();
+  await page.goto(ORIGINS.zara);
+  let contacted = false;
+  await page.route("https://akshit9162.github.io/**", route => { contacted = true; return route.fulfill({ status: 404, body: "" }); });
+  await scriptedModel(page, { Zara: [{ call: "rayo_rayo", args: { request: "guitar lessons" } }, { text: "RAYO SAID NO" }] });
+  await useKey(page);
+  await say(page, "Who else could teach me guitar?", NOT_NOW);
+  const card = page.locator("#ns-msgs .ns-consent");
+  await card.waitFor();
+  assert.match(await card.innerText(), /akshit9162\.github\.io/);
+  assert.match(await card.innerText(), /guitar lessons/);
+  assert.equal(contacted, false);
+  await card.getByRole("button", { name: /Decline|Don.t|Not|Deny|No/i }).first().click();
+  await chat(page, "RAYO SAID NO");
+  assert.equal(contacted, false, "a no contacts nobody");
+});
+
 test("no sideways scrolling on a phone", async () => {
   const page = await visitor({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
   await findLoop(page);
