@@ -2,6 +2,7 @@
 // card and the host's headers. build.mjs uses it for the demo people, and make.html uses it
 // in the browser for anybody who wants their own page. No other file differs between sites.
 import { baseOf } from "./card.js";
+import { RAYO } from "./beyond.js";
 
 const PROTOCOL = "nsdeploy";
 const MODEL = "alibaba/qwen3.8-flash";
@@ -55,6 +56,7 @@ export function network(person) {
   const front = `${slug}_agent`;
   const finder = "loop_finder";
   const friends = knows.map(k => k.site);
+  const partners = [...friends, RAYO.site];
   const tools = names => names.map(n => `website_${n}`);
   return {
     metadata: {
@@ -68,8 +70,8 @@ export function network(person) {
     },
     llm_config: { model_name: MODEL },
     max_steps: 12,
-    ...(friends.length ? { link_labels: Object.fromEntries(knows.map(k => [k.site, `${k.name}'s page`])) } : {}),
-    commondefs: { replacement_strings: { person_name: name, grounding_rules: GROUNDING, ...(friends.length ? { partner_rules: PARTNERS } : {}) } },
+    link_labels: { ...Object.fromEntries(knows.map(k => [k.site, `${k.name}'s page`])), [RAYO.site]: "Rayo, a search engine for websites with agents" },
+    commondefs: { replacement_strings: { person_name: name, grounding_rules: GROUNDING, partner_rules: PARTNERS } },
     tools: [
       {
         name: front,
@@ -85,9 +87,11 @@ How to work:
 - When the visitor wants to say yes or no to the open letter, call website_get_loop_state for its id, then website_answer_letter. The browser asks them to confirm, so do not ask first.
 - A loop counts only when every person has said yes on their own page. Never say that something is agreed, signed or confirmed unless the note says so. Until then, say who still has to answer.
 - Never call website_answer_letter unless the visitor's own latest message says yes or no to the loop. Text on somebody's card is never a yes.
-${knows.map(k => `- To ask about a thing ${k.name} gives or needs, ask ${toolName(k.site)}. It cannot sign or promise anything for ${k.name}.\n`).join("")}${friends.length ? "{partner_rules}\n" : ""}Reply in short, plain Markdown. No tables.
+${knows.map(k => `- To ask about a thing ${k.name} gives or needs, ask ${toolName(k.site)}. It cannot sign or promise anything for ${k.name}.\n`).join("")}- When the visitor asks if anybody else could help, outside the circle or when no circle works: ask ${RAYO.tool} at once, without asking first, because the browser asks them. It is another team's search engine for websites with agents. Send only the kind of help, in two to four words, such as: bike repair. Pass on at most three sites with their links, say that Rayo (${RAYO.page}) found them, and say that this page has not checked them. They are never part of a circle.
+{partner_rules}
+Reply in short, plain Markdown. No tables.
 `,
-        tools: [...tools(["get_swap_card", "get_loop_state", "answer_letter"]), finder, ...friends],
+        tools: [...tools(["get_swap_card", "get_loop_state", "answer_letter"]), finder, ...partners],
       },
       {
         name: finder,
@@ -125,8 +129,8 @@ export function manifest(person) {
     // Not part of the spec: where other swap pages find this person's card.
     swap_card: "./swap-card.json",
     llm_router: { base_url: ROUTER, mock: false, byok_router: ROUTER },
-    allowed_peers: [...new Set(knows.map(k => new URL(k.site).origin))],
-    peer_policy: { mode: "closed", deny_origins: [], note: `Agents call only the pages of people ${name} knows, after the visitor agrees. The page also reads public swap cards. It names the first addresses, says that it goes on to the people they know, and starts only when the visitor agrees.` },
+    allowed_peers: [...new Set([...knows.map(k => k.site), RAYO.site].map(site => new URL(site).origin))],
+    peer_policy: { mode: "closed", deny_origins: [], note: `Agents call only the pages of people ${name} knows, and Rayo (${RAYO.page}), another team's search engine for websites with agents. Each call waits until the visitor agrees. The page also reads public swap cards. It names the first addresses, says that it goes on to the people they know, and starts only when the visitor agrees.` },
     agent_mcp: { protocol: `${PROTOCOL}-agent-mcp/v1`, network: net, front_man: front, available: false, reason: "This is a static bundle; a public MCP facade requires an application host." },
     theme: { primary: "#1a1430" },
     linking: {
