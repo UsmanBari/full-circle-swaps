@@ -100,6 +100,20 @@ for (const full of people) {
   }
 }
 
+/**
+ * The start address only sends visitors on to the first page. An agent, or the challenge's
+ * check, may still ask it for a manifest, so it has one that points into that page's folder.
+ */
+function atTheDoor(manifest, folder) {
+  const into = path => `${folder}${path.replace(/^\.\//, "")}`;
+  return {
+    ...manifest,
+    networks: manifest.networks.map(n => ({ ...n, hocon: into(n.hocon) })),
+    swap_card: into(manifest.swap_card),
+    actions: { ...manifest.actions, module: into(manifest.actions.module), bridge: into(manifest.actions.bridge) },
+  };
+}
+
 // GitHub Pages serves one folder tree for each repository. Its start page goes to Zara.
 if (pages) {
   for (const host of new Set(people.map(p => new URL(p.site).host))) {
@@ -109,6 +123,7 @@ if (pages) {
     const first = `./${relative(top, folderOf(group.find(p => p.slug === "zara") ?? group[0])).replaceAll("\\", "/")}/`;
     await writeFile(join(top, "index.html"), `<!doctype html>\n<html lang="en"><meta charset="utf-8"><title>Full Circle</title><meta http-equiv="refresh" content="0; url=${first}"><a href="${first}">Open Full Circle</a></html>\n`);
     await writeFile(join(top, ".nojekyll"), "");
+    await writeFile(join(top, "agent-manifest.json"), `${JSON.stringify(atTheDoor(JSON.parse(await readFile(join(folderOf(group.find(p => p.slug === "zara") ?? group[0]), "agent-manifest.json"), "utf8")), first), null, 2)}\n`);
     console.log(`publish folder: ${relative(ROOT, top)}  (${group.length} pages)`);
   }
 }

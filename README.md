@@ -39,6 +39,7 @@ The code calls a circle a *loop*.
 | Circle finder | Plain code. It finds every circle of up to six people through one person, and repairs a circle after a no. | `src/js/loop.js` |
 | Letter | One proposed circle that travels inside a link. Each person signs yes or no on their own site with their own key. | `src/js/letter.js` |
 | Agents | Two for each site. One speaks for the person and can ask friends' agents. The other works with the circle finder and reads wishes that code cannot match. | `src/js/make-site.js` |
+| Beyond the circle | When nobody fits, the page can ask Rayo, another team's search engine for websites with agents. | `src/js/beyond.js` |
 | Make your own page | A form that builds a whole site, in the browser, as a zip. | `src/make.html` |
 | For a class | One student sets up pages for a whole class, with no tools and no server. | `src/class.html` |
 
@@ -50,6 +51,15 @@ The code calls a circle a *loop*.
 
 Without a key, everything except the chat works. The search, the six sites and the signatures are real in that mode. The lines under "What the pages said" are written by code from the public cards, and the page says so.
 
+### When no circle works
+
+People are not the only ones with something to offer. Under **Look beyond Zara's friends**, the page asks [Rayo](https://akshit9162.github.io/rayo/), a search engine for websites with agents that another team in the challenge made. Ask it for "bike repair" and it finds a repair café's site.
+
+- It needs no AI key. Rayo's own page answers from its own address, in a hidden frame.
+- Nothing is sent before you press the button, and then only the words you see.
+- Rayo also returns near misses. The page shows only sites that match every word, at most three, as plain text, and says that it has not checked them.
+- If Rayo is down, the rest of the page works as before.
+
 ### The rules of a letter
 
 - It is closed only when every person's signed yes checks out against the key on that person's own site.
@@ -59,7 +69,7 @@ Without a key, everything except the chat works. The search, the six sites and t
 
 ## The Open Agentic Web spec
 
-Every site conforms on its own. The official Stage 1 check (`conformance/check_site.mjs`) gives **PASS** for all six, on the live pages and on this computer, and for the pages of a class. No key was set, so it skipped its one real model request.
+Every site conforms on its own. The official Stage 1 check (`conformance/check_site.mjs`) gives **PASS** for all six, on the live pages and on this computer, for the pages of a class, and for the short start address. No key was set, so it skipped its one real model request.
 
 | Spec | Here |
 | --- | --- |
@@ -67,6 +77,7 @@ Every site conforms on its own. The official Stage 1 check (`conformance/check_s
 | §3.1 Browser runtime | The challenge's own runtime, unmodified |
 | §3.1 Site actions | Seven actions. Signing is `irreversible` and always asks |
 | §3.2 Loading a peer | Friends' networks are tools, each after a consent card |
+| §3.2 Another team's site | [Rayo](https://akshit9162.github.io/rayo/), on its own address. The agent asks its network after a consent card. The page asks its shared search without a key, when the visitor presses the button |
 | §3.2 Consent before contact | The page names the first cards it reads and says that it goes on to the people they know. It starts only after a yes |
 | §4 Bring your own key | Otari by default. Any provider that allows browser calls works |
 | §5 Untrusted input | Other people's cards and letters are checked, cut to size and shown only as text |
@@ -85,10 +96,10 @@ Two notes. When several people share one address, the challenge's runtime shows 
 ## Tests
 
 ```shell
-npm test                        # 35 tests: circles, repair, cards, letters, false claims, class links
+npm test                        # 39 tests: circles, repair, cards, letters, false claims, class links, looking beyond
 node build.mjs                  # builds all six sites and runs the official build check
 npm i --no-save playwright && npx playwright install chromium
-node tests/e2e/run.mjs          # 23 tests in a real browser (stop "npm start" first)
+node tests/e2e/run.mjs          # 26 tests in a real browser (stop "npm start" first)
 node tests/e2e/pages.mjs        # the same circle in both GitHub Pages layouts
 node tests/e2e/class.mjs        # six made-up students start a class circle, start to finish
 ```
@@ -115,6 +126,8 @@ All of this ran on 24 and 25 December 2026 with a small open model (Qwen3.5-4B, 
 - A larger model (Qwen3.5-9B) got 3 of 6 on the fourth set, before the page looked first. It was too slow on this computer for the other sets. No large hosted model has been tested yet.
 - Before these visitors we used 15 other wishes while building: 13 were right on the first try.
 - No model signed anything, and we saw no false "it is agreed" reach the visitor. Models do mix up names now and then when they retell a circle: 3 of 12 answers in the first set, 1 of 12 in the fifth. The line under the chat gives the names straight from the page.
+
+**Asking Rayo, 1 January 2027.** Ten new questions, such as "koi aur sikha sakta hai guitar?" (can anybody else teach guitar?), went to three hosted models: gpt-oss-20b, gpt-oss-120b and qwen3.8-27b. Five of them should lead to Rayo and five should not. The models chose right in all 28 answers, and 2 more calls hit a rate limit. Before we changed the wording they were right in 12 of 18. This tested only that first choice, outside the browser. The fourth set has not been run on a hosted model.
 
 These numbers are small, and one demo with six people is an easy place to search. They show that the wiring works with a real model. They do not show how it does with hundreds of offers.
 
