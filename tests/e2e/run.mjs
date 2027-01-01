@@ -496,6 +496,22 @@ test("looking beyond the circle asks another team's site, only after a press, an
   assert.equal(await page.locator(".beyond-answer li").count(), 1);
 });
 
+test("when Rayo knows nobody, the page offers words that it can answer", async () => {
+  const page = await visitor();
+  const asked = await fakeRayo(page, []);
+  await page.goto(ORIGINS.mei);
+  await press(page, "Find Mei's circle");
+  await until(page, "One circle.");
+  await page.getByText("Look beyond Mei's friends").click();
+  await page.getByRole("button", { name: "Ask Rayo", exact: true }).click();
+  await page.getByText("Rayo knows no site that fits “bike repair”").waitFor();
+  assert.equal(asked.length, 1, "nothing more is sent without a press");
+  await press(page, "Ask Rayo for “borrow tools”");
+  await page.getByText("Rayo knows no site that fits “borrow tools”").waitFor();
+  assert.equal(asked[1].args.query, "borrow tools");
+  assert.equal(await page.getByRole("button", { name: "Ask Rayo for" }).count(), 0);
+});
+
 test("a search engine that does not answer leaves the page as it was", async () => {
   const page = await visitor();
   await page.route("https://akshit9162.github.io/**", route => route.fulfill({ status: 503, contentType: "text/html", body: "down" }));
